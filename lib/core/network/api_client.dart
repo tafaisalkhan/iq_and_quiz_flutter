@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'api_exception.dart';
 
@@ -9,13 +8,13 @@ class ApiClient {
 
   ApiClient({
     http.Client? client,
-    this.baseUrl = 'https://api.interviewprep.com', // Place-holder API URL
+    this.baseUrl = 'https://api.templateapp.com', // Place-holder API URL
   }) : _client = client ?? http.Client();
 
   /// Generic GET request wrapper
   Future<dynamic> get(String path) async {
     // Intercept mock API calls to simulate fetching JSON from an API
-    if (baseUrl.contains('api.interviewprep.com')) {
+    if (baseUrl.contains('api.templateapp.com')) {
       return await _simulateMockApiCall(path);
     }
 
@@ -35,49 +34,34 @@ class ApiClient {
     }
   }
 
-  /// Simulates a backend API call by loading local JSON assets with network latency
+  /// Simulates a backend API call with generic mock responses
   Future<dynamic> _simulateMockApiCall(String path) async {
     final uri = Uri.parse(path);
     
-    // Simulate network delay (1.5 seconds)
-    await Future.delayed(const Duration(milliseconds: 1500));
-
-    final String jsonString = await rootBundle.loadString('assets/data/questions.json');
-    final List<dynamic> allQuestions = json.decode(jsonString);
+    // Simulate network delay (1.0 second)
+    await Future.delayed(const Duration(milliseconds: 1000));
 
     final pathSegments = uri.pathSegments;
 
-    // Fetch single question by ID: /questions/iq_1
-    if (pathSegments.length == 2 && pathSegments[0] == 'questions') {
-      final id = pathSegments[1];
-      final question = allQuestions.firstWhere(
-        (q) => q['id'] == id,
-        orElse: () => throw Exception('Question not found'),
-      );
-      return question;
+    // Fetch user dashboard status payload: /status
+    if (pathSegments.length == 1 && pathSegments[0] == 'status') {
+      return {
+        'status': 'healthy',
+        'active_users': 1420,
+        'system_load': '0.08',
+        'version': '1.0.0+1'
+      };
     }
 
-    // Fetch paginated questions list for a category: /questions?category=iq&page=1&limit=4
-    if (pathSegments.length == 1 && pathSegments[0] == 'questions') {
-      final category = uri.queryParameters['category'];
-      final page = int.tryParse(uri.queryParameters['page'] ?? '') ?? 1;
-      final limit = int.tryParse(uri.queryParameters['limit'] ?? '') ?? 4;
-
-      final categoryQuestions = allQuestions
-          .where((q) => q['category'] == category)
-          .toList();
-
-      final startIndex = (page - 1) * limit;
-      if (startIndex >= categoryQuestions.length) {
-        return {'data': []}; // Return empty list structure
-      }
-
-      final endIndex = (startIndex + limit) > categoryQuestions.length
-          ? categoryQuestions.length
-          : (startIndex + limit);
-
-      final paginatedList = categoryQuestions.sublist(startIndex, endIndex);
-      return {'data': paginatedList};
+    // Fetch list of generic template items: /items
+    if (pathSegments.length == 1 && pathSegments[0] == 'items') {
+      return {
+        'data': [
+          {'id': '1', 'title': 'Base Template Initialised', 'description': 'Boilerplate core loaded successfully.'},
+          {'id': '2', 'title': 'Authentication Configured', 'description': 'Email and Social sign-in toggles are live.'},
+          {'id': '3', 'title': 'Premium styling loaded', 'description': 'ThemeMode dark default colors are active.'},
+        ]
+      };
     }
 
     throw Exception('Mock API Endpoint not found: $path');

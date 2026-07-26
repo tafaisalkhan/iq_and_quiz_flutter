@@ -1,105 +1,100 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mocktail/mocktail.dart';
-import 'package:interview_prep/features/questions/domain/entities/question.dart';
-import 'package:interview_prep/features/questions/domain/repositories/question_repository.dart';
-import 'package:interview_prep/features/questions/presentation/providers/question_provider.dart';
-
-// Mock definition for the repository
-class MockQuestionRepository extends Mock implements QuestionRepository {}
+import 'package:interview_prep/features/auth/presentation/providers/auth_provider.dart';
+import 'package:interview_prep/features/settings/presentation/providers/ad_provider.dart';
 
 void main() {
-  late MockQuestionRepository mockRepository;
   late ProviderContainer container;
 
   setUp(() {
-    mockRepository = MockQuestionRepository();
-    // Set up ProviderContainer overrides to mock the repository implementation
-    container = ProviderContainer(
-      overrides: [
-        questionRepositoryProvider.overrideWithValue(mockRepository),
-      ],
-    );
+    container = ProviderContainer();
   });
 
   tearDown(() {
     container.dispose();
   });
 
-  group('QuestionListNotifier Unit Tests (using ProviderContainer Map State)', () {
-    test('initial state should be empty and idle', () {
-      final stateMap = container.read(questionListProvider);
-      final state = stateMap[QuestionCategory.softwareFundamentals]!;
-      expect(state.questions, isEmpty);
+  group('AuthNotifier Base Template Unit Tests', () {
+    test('initial state should be unauthenticated and idle', () {
+      final state = container.read(authProvider);
+      expect(state.isAuthenticated, isFalse);
       expect(state.isLoading, isFalse);
-      expect(state.isLoadingMore, isFalse);
-      expect(state.currentPage, 1);
-      expect(state.hasReachedMax, isFalse);
+      expect(state.email, isNull);
+      expect(state.displayName, isNull);
       expect(state.errorMessage, isNull);
     });
 
-    test('fetchQuestions handles success and updates page count & list', () async {
-      const mockQuestionsList = [
-        Question(
-          id: 'test_1',
-          category: QuestionCategory.softwareFundamentals,
-          title: 'OOP Test Title',
-          questionText: 'Which is a principle of OOP?',
-          options: ['Inheritance', 'Functional programming'],
-          correctOptionIndex: 0,
-          detailedExplanation: 'Inheritance is one of the pillars of OOP.',
-          difficulty: QuestionDifficulty.easy,
-        ),
-      ];
+    test('loginWithEmail handles success and updates AuthState data', () async {
+      final notifier = container.read(authProvider.notifier);
 
-      // Stub getQuestions to return our list
-      when(() => mockRepository.getQuestions(
-            category: QuestionCategory.softwareFundamentals,
-            page: 1,
-            limit: any(named: 'limit'),
-          )).thenAnswer((_) async => mockQuestionsList);
-
-      // Trigger the notifier fetch via container
-      final fetchFuture = container
-          .read(questionListProvider.notifier)
-          .fetchQuestions(QuestionCategory.softwareFundamentals);
+      final loginFuture = notifier.loginWithEmail('dev@example.com', 'password123');
 
       // Verify that it went into loading state immediately
-      final stateMapBefore = container.read(questionListProvider);
-      expect(stateMapBefore[QuestionCategory.softwareFundamentals]!.isLoading, isTrue);
+      expect(container.read(authProvider).isLoading, isTrue);
 
-      await fetchFuture;
+      await loginFuture;
 
-      final stateMapAfter = container.read(questionListProvider);
-      final finalState = stateMapAfter[QuestionCategory.softwareFundamentals]!;
-
-      // Verify completion state
-      expect(finalState.isLoading, isFalse);
-      expect(finalState.isLoadingMore, isFalse);
-      expect(finalState.questions, equals(mockQuestionsList));
-      expect(finalState.currentPage, 2);
-      expect(finalState.hasReachedMax, isTrue);
+      final state = container.read(authProvider);
+      expect(state.isLoading, isFalse);
+      expect(state.isAuthenticated, isTrue);
+      expect(state.email, equals('dev@example.com'));
+      expect(state.displayName, equals('DEV'));
+      expect(state.errorMessage, isNull);
     });
 
-    test('fetchQuestions handles exceptions and logs error messages', () async {
-      // Stub getQuestions to throw an exception
-      when(() => mockRepository.getQuestions(
-            category: QuestionCategory.softwareFundamentals,
-            page: 1,
-            limit: any(named: 'limit'),
-          )).thenThrow(Exception('API Connection Refused'));
+    test('loginWithEmail validates credentials and reports error on weak passwords', () async {
+      final notifier = container.read(authProvider.notifier);
 
-      await container
-          .read(questionListProvider.notifier)
-          .fetchQuestions(QuestionCategory.softwareFundamentals);
+      await notifier.loginWithEmail('dev@example.com', '123'); // short password
 
-      final stateMap = container.read(questionListProvider);
-      final finalState = stateMap[QuestionCategory.softwareFundamentals]!;
+      final state = container.read(authProvider);
+      expect(state.isLoading, isFalse);
+      expect(state.isAuthenticated, isFalse);
+      expect(state.errorMessage, contains('must be at least 6 characters'));
+    });
 
-      // Verify error states
-      expect(finalState.isLoading, isFalse);
-      expect(finalState.questions, isEmpty);
-      expect(finalState.errorMessage, contains('API Connection Refused'));
+    test('logout clears credentials and resets state', () async {
+      final notifier = container.read(authProvider.notifier);
+
+      // Perform a successful login first
+      await notifier.loginWithEmail('dev@example.com', 'password123');
+      expect(container.read(authProvider).isAuthenticated, isTrue);
+
+      // Perform logout
+      await notifier.logout();
+
+      final state = container.read(authProvider);
+      expect(state.isAuthenticated, isFalse);
+      expect(state.email, isNull);
+      expect(state.displayName, isNull);
+    });
+  });
+
+  group('AdNotifier Boilerplate Unit Tests', () {
+    test('initial state should have ads enabled and zero coins', () {
+      final state = container.read(adProvider);
+      expect(state.isAdFreePurchased, isFalse);
+      expect(state.userCoins, equals(0));
+    });
+
+    test('purchaseAdFree updates purchase flag state', () {
+      final notifier = container.read(adProvider.notifier);
+
+      notifier.purchaseAdFree(true);
+      expect(container.read(adProvider).isAdFreePurchased, isTrue);
+
+      notifier.purchaseAdFree(false);
+      expect(container.read(adProvider).isAdFreePurchased, isFalse);
+    });
+
+    test('rewardUser increments coin balance correctly', () {
+      final notifier = container.read(adProvider.notifier);
+
+      notifier.rewardUser(50);
+      expect(container.read(adProvider).userCoins, equals(50));
+
+      notifier.rewardUser(25);
+      expect(container.read(adProvider).userCoins, equals(75));
     });
   });
 }
