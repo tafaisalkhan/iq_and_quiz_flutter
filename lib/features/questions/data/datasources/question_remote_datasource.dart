@@ -1,11 +1,9 @@
-import 'dart:async';
 import '../../../../core/network/api_client.dart';
 import '../models/question_model.dart';
 import '../../domain/entities/question.dart';
-import 'mock_questions.dart';
 
 abstract class QuestionRemoteDataSource {
-  /// Fetches paginated questions from the API or local mock fallback
+  /// Fetches paginated questions from the API
   Future<List<QuestionModel>> getQuestions({
     required QuestionCategory category,
     required int page,
@@ -28,64 +26,23 @@ class QuestionRemoteDataSourceImpl implements QuestionRemoteDataSource {
     required int limit,
   }) async {
     try {
-      // 1. In a production app, we would make a real network request:
-      // final response = await apiClient.get('/questions?category=${category.name}&page=$page&limit=$limit');
-      // final List<dynamic> data = response['data'];
-      // return data.map((json) => QuestionModel.fromJson(json)).toList();
-
-      // For demonstration and training purposes, we simulate the network request:
-      return await _simulateNetworkCall(category, page, limit);
+      final response = await apiClient.get(
+        '/questions?category=${category.name}&page=$page&limit=$limit',
+      );
+      final List<dynamic> data = response['data'] as List<dynamic>;
+      return data.map((json) => QuestionModel.fromJson(json as Map<String, dynamic>)).toList();
     } catch (e) {
-      // Fallback in case of server exception or no internet
-      return await _simulateNetworkCall(category, page, limit);
+      rethrow;
     }
   }
 
   @override
   Future<QuestionModel> getQuestionById(String id) async {
     try {
-      // Production path:
-      // final response = await apiClient.get('/questions/$id');
-      // return QuestionModel.fromJson(response);
-
-      // Simulated path:
-      await Future.delayed(const Duration(milliseconds: 800));
-      final raw = rawMockQuestions.firstWhere(
-        (q) => q['id'] == id,
-        orElse: () => throw Exception('Question not found'),
-      );
-      return QuestionModel.fromJson(raw);
+      final response = await apiClient.get('/questions/$id');
+      return QuestionModel.fromJson(response as Map<String, dynamic>);
     } catch (e) {
       rethrow;
     }
-  }
-
-  /// Simulates a paginated API request with network latency
-  Future<List<QuestionModel>> _simulateNetworkCall(
-    QuestionCategory category,
-    int page,
-    int limit,
-  ) async {
-    // Simulate network delay (1.5 seconds)
-    await Future.delayed(const Duration(milliseconds: 1500));
-
-    // Filter questions by category
-    final categoryQuestions = rawMockQuestions
-        .where((q) => q['category'] == category.name)
-        .toList();
-
-    // Calculate pagination offsets
-    final startIndex = (page - 1) * limit;
-    if (startIndex >= categoryQuestions.length) {
-      return []; // No more data to load
-    }
-
-    final endIndex = (startIndex + limit) > categoryQuestions.length
-        ? categoryQuestions.length
-        : (startIndex + limit);
-
-    final paginatedRaw = categoryQuestions.sublist(startIndex, endIndex);
-
-    return paginatedRaw.map((json) => QuestionModel.fromJson(json)).toList();
   }
 }

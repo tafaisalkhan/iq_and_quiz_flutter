@@ -1,14 +1,23 @@
 enum QuestionCategory {
   iq,
-  oop,
+  softwareFundamentals,
+  database,
+  backend,
+  frontend,
   systemDesign;
 
   String get displayName {
     switch (this) {
       case QuestionCategory.iq:
-        return 'IQ & Logic';
-      case QuestionCategory.oop:
-        return 'Object-Oriented Programming';
+        return 'IQ & Logical';
+      case QuestionCategory.softwareFundamentals:
+        return 'Software Fundamentals';
+      case QuestionCategory.database:
+        return 'Database';
+      case QuestionCategory.backend:
+        return 'Backend';
+      case QuestionCategory.frontend:
+        return 'Frontend';
       case QuestionCategory.systemDesign:
         return 'System Design';
     }

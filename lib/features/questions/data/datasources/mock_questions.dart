@@ -93,10 +93,10 @@ const List<Map<String, dynamic>> rawMockQuestions = [
     'difficulty': 'hard'
   },
 
-  // ==================== OOP QUESTIONS ====================
+  // ==================== SOFTWARE FUNDAMENTALS QUESTIONS ====================
   {
     'id': 'oop_1',
-    'category': 'oop',
+    'category': 'softwareFundamentals',
     'title': 'Liskov Substitution Principle',
     'questionText': 'Which of the following code examples violates the Liskov Substitution Principle (LSP) in SOLID design guidelines?',
     'codeSnippet': '/// Example A\nclass Rectangle {\n  double width = 0;\n  double height = 0;\n  void setWidth(double w) => width = w;\n  void setHeight(double h) => height = h;\n}\nclass Square extends Rectangle {\n  @override\n  void setWidth(double w) { super.setWidth(w); super.setHeight(w); }\n  @override\n  void setHeight(double h) { super.setWidth(h); super.setHeight(h); }\n}',
@@ -112,7 +112,7 @@ const List<Map<String, dynamic>> rawMockQuestions = [
   },
   {
     'id': 'oop_2',
-    'category': 'oop',
+    'category': 'softwareFundamentals',
     'title': 'Composition vs Inheritance',
     'questionText': 'Why is "Favor composition over inheritance" considered a best practice in modern OOP?',
     'options': [
@@ -127,7 +127,7 @@ const List<Map<String, dynamic>> rawMockQuestions = [
   },
   {
     'id': 'oop_3',
-    'category': 'oop',
+    'category': 'softwareFundamentals',
     'title': 'Interface Segregation Principle',
     'questionText': 'You have an interface `SmartDevice` with methods `print()`, `scan()`, `fax()`. You want to implement this interface for a simple `BudgetPrinter` that can only print. What OOP guideline is violated here, and what is the fix?',
     'options': [
@@ -142,7 +142,7 @@ const List<Map<String, dynamic>> rawMockQuestions = [
   },
   {
     'id': 'oop_4',
-    'category': 'oop',
+    'category': 'softwareFundamentals',
     'title': 'Polymorphism Implementation',
     'questionText': 'What type of polymorphism is demonstrated by having method overrides in a subclass in Dart?',
     'options': [
@@ -157,7 +157,7 @@ const List<Map<String, dynamic>> rawMockQuestions = [
   },
   {
     'id': 'oop_5',
-    'category': 'oop',
+    'category': 'softwareFundamentals',
     'title': 'Abstract Class vs Interface',
     'questionText': 'In Dart, what is a key difference between abstract classes and interfaces compared to languages like Java?',
     'options': [
@@ -245,6 +245,102 @@ const List<Map<String, dynamic>> rawMockQuestions = [
     ],
     'correctOptionIndex': 0,
     'detailedExplanation': 'CDNs are a geographically distributed network of proxy servers. They cache assets (images, JS, CSS, videos) at edge locations close to users, reducing the round-trip latency (RTT) and relieving the origin servers from serving heavy static bandwidth.',
+    'difficulty': 'easy'
+  },
+  
+  // ==================== DATABASE QUESTIONS ====================
+  {
+    'id': 'db_1',
+    'category': 'database',
+    'title': 'Index Internals: B-Tree vs LSM-Tree',
+    'questionText': 'Which database indexing structure is optimized for high-write workloads (like logs or active messaging tables) by writing sequentially to memory first before merging to disk?',
+    'options': [
+      'B-Tree index',
+      'LSM-Tree (Log-Structured Merge-Tree) index',
+      'Hash Index',
+      'Inverted Index'
+    ],
+    'correctOptionIndex': 1,
+    'detailedExplanation': 'LSM-Trees append writes to in-memory buffers (MemTables) and write them sequentially to immutable files on disk (SSTables) later. This makes write throughput extremely high compared to B-Trees, which require random disk updates. Databases like Cassandra, RocksDB, and InfluxDB use LSM-Trees.',
+    'difficulty': 'hard'
+  },
+  {
+    'id': 'db_2',
+    'category': 'database',
+    'title': 'SQL vs NoSQL Transactions (ACID vs BASE)',
+    'questionText': 'What does the \'I\' stand for in the ACID properties of relational database transactions, and what does it guarantee?',
+    'options': [
+      'Inheritance: Sub-transactions inherit behavior from parents.',
+      'Isolation: Concurrent transactions run independently without interfering with one another.',
+      'Idempotency: Executing a transaction twice yields the same result.',
+      'Integrity: Schema rules are validated dynamically during writes.'
+    ],
+    'correctOptionIndex': 1,
+    'detailedExplanation': 'Isolation in ACID ensures that concurrent execution of transactions leaves the database in the same state as if they were executed sequentially. This prevents issues like dirty reads, non-repeatable reads, and phantom reads.',
+    'difficulty': 'easy'
+  },
+
+  // ==================== BACKEND QUESTIONS ====================
+  {
+    'id': 'be_1',
+    'category': 'backend',
+    'title': 'gRPC vs REST API Communication',
+    'questionText': 'What protocol and serialization format does gRPC use by default for high-performance service-to-service communication?',
+    'options': [
+      'HTTP/1.1 and JSON',
+      'HTTP/2 and Protocol Buffers (Protobuf)',
+      'WebSockets and XML',
+      'TCP and GraphQL'
+    ],
+    'correctOptionIndex': 1,
+    'detailedExplanation': 'gRPC uses HTTP/2 for transport (enabling multiplexing, header compression, and bidirectional streaming) and Protocol Buffers (Protobuf) for binary serialization. This results in much smaller payloads and lower latency compared to text-based JSON over HTTP/1.1.',
+    'difficulty': 'medium'
+  },
+  {
+    'id': 'be_2',
+    'category': 'backend',
+    'title': 'Horizontal vs Vertical Scaling',
+    'questionText': 'Which of the following describes stateless horizontal scaling of backend servers?',
+    'options': [
+      'Upgrading the server CPU from 4 cores to 16 cores.',
+      'Adding more instances of the server behind a load balancer and routing requests dynamically.',
+      'Optimizing SQL queries to reduce RAM usage.',
+      'Storing user sessions on the server\'s local hard drive.'
+    ],
+    'correctOptionIndex': 1,
+    'detailedExplanation': 'Horizontal scaling involves adding more servers of the same size to distribute the traffic load via load balancers. Designing services to be stateless allows requests to route to any node without losing user context, facilitating seamless horizontal scaling.',
+    'difficulty': 'easy'
+  },
+
+  // ==================== FRONTEND QUESTIONS ====================
+  {
+    'id': 'fe_1',
+    'category': 'frontend',
+    'title': 'Virtual DOM vs Real DOM updates',
+    'questionText': 'Why do frameworks like React use a Virtual DOM instead of directly manipulating the browser\'s Real DOM?',
+    'options': [
+      'The Real DOM is stored in the database and cannot be edited by Javascript.',
+      'Direct Real DOM updates are expensive because they trigger browser style re-calculations and layout reflows. The Virtual DOM batched diff updates minimize layout passes.',
+      'Virtual DOM runs on the backend server, securing it from client-side attacks.',
+      'Browser engines have deprecated the Real DOM in HTML5.'
+    ],
+    'correctOptionIndex': 1,
+    'detailedExplanation': 'Directly writing to the browser\'s DOM triggers reflow and paint cycles, which are computationally expensive. A Virtual DOM allows the framework to construct a lightweight representation in memory, compute the minimal set of changes (diffing), and apply only those changes to the Real DOM.',
+    'difficulty': 'medium'
+  },
+  {
+    'id': 'fe_2',
+    'category': 'frontend',
+    'title': 'Cross-Origin Resource Sharing (CORS)',
+    'questionText': 'What is CORS, and why does a browser block request execution to a backend API from a frontend domain?',
+    'options': [
+      'A frontend encryption scheme to secure passwords.',
+      'A browser security mechanism (Same-Origin Policy) that restricts web pages from making requests to a different domain unless the server allows it via specific headers.',
+      'A protocol for syncing local database records with cloud databases.',
+      'An error indicating that the server is offline or experiencing a 500 server crash.'
+    ],
+    'correctOptionIndex': 1,
+    'detailedExplanation': 'CORS (Cross-Origin Resource Sharing) is a browser-enforced security policy. It prevents scripts on a malicious page from accessing confidential data on another domain. The backend server must explicitly respond with headers like `Access-Control-Allow-Origin` to permit cross-origin requests.',
     'difficulty': 'easy'
   }
 ];

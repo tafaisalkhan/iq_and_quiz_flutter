@@ -29,7 +29,7 @@ void main() {
   group('QuestionListNotifier Unit Tests (using ProviderContainer Map State)', () {
     test('initial state should be empty and idle', () {
       final stateMap = container.read(questionListProvider);
-      final state = stateMap[QuestionCategory.oop]!;
+      final state = stateMap[QuestionCategory.softwareFundamentals]!;
       expect(state.questions, isEmpty);
       expect(state.isLoading, isFalse);
       expect(state.isLoadingMore, isFalse);
@@ -42,7 +42,7 @@ void main() {
       const mockQuestionsList = [
         Question(
           id: 'test_1',
-          category: QuestionCategory.oop,
+          category: QuestionCategory.softwareFundamentals,
           title: 'OOP Test Title',
           questionText: 'Which is a principle of OOP?',
           options: ['Inheritance', 'Functional programming'],
@@ -54,7 +54,7 @@ void main() {
 
       // Stub getQuestions to return our list
       when(() => mockRepository.getQuestions(
-            category: QuestionCategory.oop,
+            category: QuestionCategory.softwareFundamentals,
             page: 1,
             limit: any(named: 'limit'),
           )).thenAnswer((_) async => mockQuestionsList);
@@ -62,16 +62,16 @@ void main() {
       // Trigger the notifier fetch via container
       final fetchFuture = container
           .read(questionListProvider.notifier)
-          .fetchQuestions(QuestionCategory.oop);
+          .fetchQuestions(QuestionCategory.softwareFundamentals);
 
       // Verify that it went into loading state immediately
       final stateMapBefore = container.read(questionListProvider);
-      expect(stateMapBefore[QuestionCategory.oop]!.isLoading, isTrue);
+      expect(stateMapBefore[QuestionCategory.softwareFundamentals]!.isLoading, isTrue);
 
       await fetchFuture;
 
       final stateMapAfter = container.read(questionListProvider);
-      final finalState = stateMapAfter[QuestionCategory.oop]!;
+      final finalState = stateMapAfter[QuestionCategory.softwareFundamentals]!;
 
       // Verify completion state
       expect(finalState.isLoading, isFalse);
@@ -84,17 +84,17 @@ void main() {
     test('fetchQuestions handles exceptions and logs error messages', () async {
       // Stub getQuestions to throw an exception
       when(() => mockRepository.getQuestions(
-            category: QuestionCategory.oop,
+            category: QuestionCategory.softwareFundamentals,
             page: 1,
             limit: any(named: 'limit'),
           )).thenThrow(Exception('API Connection Refused'));
 
       await container
           .read(questionListProvider.notifier)
-          .fetchQuestions(QuestionCategory.oop);
+          .fetchQuestions(QuestionCategory.softwareFundamentals);
 
       final stateMap = container.read(questionListProvider);
-      final finalState = stateMap[QuestionCategory.oop]!;
+      final finalState = stateMap[QuestionCategory.softwareFundamentals]!;
 
       // Verify error states
       expect(finalState.isLoading, isFalse);

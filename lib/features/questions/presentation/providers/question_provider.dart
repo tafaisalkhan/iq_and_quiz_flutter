@@ -81,7 +81,10 @@ class QuestionListNotifier extends Notifier<Map<QuestionCategory, QuestionListSt
   Map<QuestionCategory, QuestionListState> build() {
     return {
       QuestionCategory.iq: QuestionListState.initial(),
-      QuestionCategory.oop: QuestionListState.initial(),
+      QuestionCategory.softwareFundamentals: QuestionListState.initial(),
+      QuestionCategory.database: QuestionListState.initial(),
+      QuestionCategory.backend: QuestionListState.initial(),
+      QuestionCategory.frontend: QuestionListState.initial(),
       QuestionCategory.systemDesign: QuestionListState.initial(),
     };
   }

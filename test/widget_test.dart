@@ -35,7 +35,7 @@ void main() {
 
       // Verify header components
       expect(find.text('Easy'), findsOneWidget);
-      expect(find.text('IQ & Logic'), findsOneWidget);
+      expect(find.text('IQ & Logical'), findsOneWidget);
 
       // Verify question content
       expect(find.text('Visual IQ Challenge'), findsOneWidget);
