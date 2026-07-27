@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/custom_page_route.dart';
 import '../../../dashboard/presentation/screens/main_shell.dart';
 import '../providers/auth_provider.dart';
 
@@ -65,8 +66,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         );
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (context) => MainShell(
+          CustomPageRoute(
+            child: MainShell(
               onToggleTheme: widget.onToggleTheme,
               isDarkMode: widget.isDarkMode,
             ),
@@ -290,8 +291,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 : () {
                                     Navigator.pushReplacement(
                                       context,
-                                      MaterialPageRoute(
-                                        builder: (context) => MainShell(
+                                      CustomPageRoute(
+                                        child: MainShell(
                                           onToggleTheme: widget.onToggleTheme,
                                           isDarkMode: widget.isDarkMode,
                                         ),

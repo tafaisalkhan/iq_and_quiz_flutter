@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'api_exception.dart';
 
@@ -53,15 +54,15 @@ class ApiClient {
       };
     }
 
-    // Fetch list of generic template items: /items
+    // Fetch list of generic template items: /items (Loads from app json file)
     if (pathSegments.length == 1 && pathSegments[0] == 'items') {
-      return {
-        'data': [
-          {'id': '1', 'title': 'Base Template Initialised', 'description': 'Boilerplate core loaded successfully.'},
-          {'id': '2', 'title': 'Authentication Configured', 'description': 'Email and Social sign-in toggles are live.'},
-          {'id': '3', 'title': 'Premium styling loaded', 'description': 'ThemeMode dark default colors are active.'},
-        ]
-      };
+      try {
+        final jsonString = await rootBundle.loadString('assets/config/dashboard_items.json');
+        final List<dynamic> itemsList = json.decode(jsonString);
+        return {'data': itemsList};
+      } catch (e) {
+        throw Exception('Failed to load assets/config/dashboard_items.json: $e');
+      }
     }
 
     throw Exception('Mock API Endpoint not found: $path');

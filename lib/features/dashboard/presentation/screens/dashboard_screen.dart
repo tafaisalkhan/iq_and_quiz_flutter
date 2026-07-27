@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/config/app_config.dart';
+import '../../../../core/network/api_client.dart';
 import '../../../../core/services/ad_service.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/animated_card.dart';
+import '../../../../core/widgets/app_drawer.dart';
+import '../../../../core/widgets/custom_page_route.dart';
+import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../settings/presentation/providers/ad_provider.dart';
+import 'detail_screen.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   final VoidCallback onToggleTheme;
@@ -23,6 +28,80 @@ class DashboardScreen extends ConsumerStatefulWidget {
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   int _tapCount = 0;
+  List<dynamic> _modules = [];
+  bool _isLoading = true;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDashboardData();
+  }
+
+  Future<void> _loadDashboardData() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      if (AppConfig.enableFirebaseDatabase) {
+        // Simulate loading from Firebase Firestore database
+        await Future.delayed(const Duration(milliseconds: 1200));
+        _modules = [
+          {
+            "id": "firebase_auth",
+            "title": "Firebase Social Sign-In",
+            "description": "Federated authentication is active via Google / Apple accounts.",
+            "iconName": "lock_outline_rounded",
+            "colorHex": "FF6366F1"
+          },
+          {
+            "id": "firebase_db",
+            "title": "Firebase Cloud Firestore",
+            "description": "Cloud document collections are active.",
+            "iconName": "bubble_chart_outlined",
+            "colorHex": "FF14B8A6"
+          }
+        ];
+      } else {
+        // If not Firebase Database, read directly from App JSON file via ApiClient
+        final response = await ApiClient().get('/items');
+        _modules = response['data'] ?? [];
+      }
+    } catch (e) {
+      _errorMessage = 'Failed to load modules: $e';
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  IconData _getIconByName(String name) {
+    switch (name) {
+      case 'lock_outline_rounded':
+        return Icons.lock_outline_rounded;
+      case 'bubble_chart_outlined':
+        return Icons.bubble_chart_outlined;
+      case 'notifications_active_outlined':
+        return Icons.notifications_active_outlined;
+      default:
+        return Icons.extension_rounded;
+    }
+  }
+
+  Color _getColorFromHex(String hex) {
+    try {
+      final hexColor = hex.replaceAll('#', '');
+      return Color(int.parse(hexColor, radix: 16));
+    } catch (_) {
+      return AppColors.primary;
+    }
+  }
 
   void _triggerNotificationAlert() {
     NotificationService().showNotification(
@@ -38,6 +117,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final isDark = widget.isDarkMode;
 
     return Scaffold(
+      drawer: AppDrawer(
+        onToggleTheme: widget.onToggleTheme,
+        isDarkMode: widget.isDarkMode,
+      ),
       appBar: AppBar(
         title: const Text('Template Core'),
         actions: [
@@ -137,38 +220,91 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   Widget _buildCapabilitiesGrid(BuildContext context) {
+    if (_isLoading) {
+      return _buildShimmerLoading();
+    }
+
+    if (_errorMessage != null) {
+      return Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.error.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.error.withOpacity(0.2)),
+        ),
+        child: Column(
+          children: [
+            Text(
+              _errorMessage!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.error, fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: _loadDashboardData,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Column(
-      children: [
-        _buildModuleCard(
-          context: context,
-          title: 'Authentication & Session Control',
-          description: 'Login layouts validating fields and linking mock or federated Firebase OAuth.',
-          icon: Icons.lock_outline_rounded,
-          color: AppColors.primary,
-          delayIndex: 2,
+      children: List.generate(
+        _modules.length,
+        (index) {
+          final module = _modules[index];
+          return _buildModuleCard(
+            context: context,
+            id: module['id'] ?? 'module_$index',
+            title: module['title'] ?? '',
+            description: module['description'] ?? '',
+            icon: _getIconByName(module['iconName'] ?? ''),
+            color: _getColorFromHex(module['colorHex'] ?? 'FF6366F1'),
+            delayIndex: index + 2,
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildShimmerLoading() {
+    return Column(
+      children: List.generate(
+        3,
+        (index) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
+          child: Card(
+            elevation: 0,
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                children: [
+                  const Shimmer(width: 48, height: 48, borderRadius: 12),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Shimmer(width: 150, height: 16, borderRadius: 4),
+                        const SizedBox(height: 8),
+                        const Shimmer(width: double.infinity, height: 14, borderRadius: 4),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-        _buildModuleCard(
-          context: context,
-          title: 'Riverpod State Providers',
-          description: 'Reactive data streams and dependencies decoupled from the widget lifecycles.',
-          icon: Icons.bubble_chart_outlined,
-          color: AppColors.secondary,
-          delayIndex: 3,
-        ),
-        _buildModuleCard(
-          context: context,
-          title: 'Overlay Alerts & Transitions',
-          description: 'In-app push banner notifications and entry animations utilizing cubic curve physics.',
-          icon: Icons.notifications_active_outlined,
-          color: AppColors.info,
-          delayIndex: 4,
-        ),
-      ],
+      ),
     );
   }
 
   Widget _buildModuleCard({
     required BuildContext context,
+    required String id,
     required String title,
     required String description,
     required IconData icon,
@@ -181,42 +317,67 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
         child: Card(
           elevation: 0,
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: color.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    icon,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              Navigator.of(context).push(
+                CustomPageRoute(
+                  child: DetailScreen(
+                    id: id,
+                    title: title,
+                    description: description,
+                    icon: icon,
                     color: color,
-                    size: 28,
                   ),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
+              );
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                children: [
+                  Hero(
+                    tag: 'module-icon-$id',
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: color.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        icon,
+                        color: color,
+                        size: 28,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Hero(
+                          tag: 'module-title-$id',
+                          child: Material(
+                            color: Colors.transparent,
+                            child: Text(
+                              title,
+                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                             ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        description,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    ],
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          description,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

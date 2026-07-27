@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/custom_page_route.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
 import '../../../dashboard/presentation/screens/main_shell.dart';
 
@@ -58,8 +59,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     if (AppConfig.enableLogin) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (context) => LoginScreen(
+        CustomPageRoute(
+          child: LoginScreen(
             onToggleTheme: widget.onToggleTheme,
             isDarkMode: widget.isDarkMode,
           ),
@@ -68,8 +69,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     } else {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (context) => MainShell(
+        CustomPageRoute(
+          child: MainShell(
             onToggleTheme: widget.onToggleTheme,
             isDarkMode: widget.isDarkMode,
           ),

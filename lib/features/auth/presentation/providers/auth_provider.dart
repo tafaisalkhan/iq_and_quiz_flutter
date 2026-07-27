@@ -69,7 +69,7 @@ class AuthNotifier extends Notifier<AuthState> {
     state = state.copyWith(isLoading: true, errorMessage: null);
 
     try {
-      if (AppConfig.enableFirebase) {
+      if (AppConfig.enableFirebaseDynamicAuth) {
         // Firebase Auth sign-in integration placeholder
       } else {
         await Future.delayed(const Duration(milliseconds: 1200));
@@ -95,7 +95,7 @@ class AuthNotifier extends Notifier<AuthState> {
     state = state.copyWith(isLoading: true, errorMessage: null);
 
     try {
-      if (AppConfig.enableFirebase) {
+      if (AppConfig.enableFirebaseDynamicAuth) {
         // Firebase Google Sign-In integration placeholder
       } else {
         await Future.delayed(const Duration(milliseconds: 1500));
@@ -116,7 +116,7 @@ class AuthNotifier extends Notifier<AuthState> {
     state = state.copyWith(isLoading: true, errorMessage: null);
 
     try {
-      if (AppConfig.enableFirebase) {
+      if (AppConfig.enableFirebaseDynamicAuth) {
         // Firebase Apple Sign-In integration placeholder
       } else {
         await Future.delayed(const Duration(milliseconds: 1500));
@@ -136,7 +136,7 @@ class AuthNotifier extends Notifier<AuthState> {
     state = state.copyWith(isLoading: true);
     
     try {
-      if (AppConfig.enableFirebase) {
+      if (AppConfig.enableFirebaseDynamicAuth) {
         // Firebase Sign-out integration placeholder
       } else {
         await Future.delayed(const Duration(milliseconds: 500));

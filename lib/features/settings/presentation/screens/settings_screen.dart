@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/animated_card.dart';
+import '../../../../core/widgets/app_drawer.dart';
+import '../../../../core/widgets/custom_page_route.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
 import '../providers/ad_provider.dart';
@@ -22,8 +24,8 @@ class SettingsScreen extends ConsumerWidget {
     await ref.read(authProvider.notifier).logout();
     if (context.mounted) {
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (context) => LoginScreen(
+        CustomPageRoute(
+          child: LoginScreen(
             onToggleTheme: onToggleTheme,
             isDarkMode: isDarkMode,
           ),
@@ -40,6 +42,10 @@ class SettingsScreen extends ConsumerWidget {
     final isDark = isDarkMode;
 
     return Scaffold(
+      drawer: AppDrawer(
+        onToggleTheme: onToggleTheme,
+        isDarkMode: isDarkMode,
+      ),
       appBar: AppBar(
         title: const Text('Settings'),
         centerTitle: true,
@@ -268,7 +274,9 @@ class SettingsScreen extends ConsumerWidget {
             const Divider(height: 24),
             _buildFlagRow('Social OAuth Sign-ins enabled', AppConfig.enableSocialLogin),
             const Divider(height: 24),
-            _buildFlagRow('Firebase Cloud Integration', AppConfig.enableFirebase),
+            _buildFlagRow('Firebase Auth Integration', AppConfig.enableFirebaseDynamicAuth),
+            const Divider(height: 24),
+            _buildFlagRow('Firebase Database Integration', AppConfig.enableFirebaseDatabase),
           ],
         ),
       ),

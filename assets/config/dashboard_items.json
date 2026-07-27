@@ -1,0 +1,23 @@
+[
+  {
+    "id": "auth",
+    "title": "Authentication & Session Control",
+    "description": "Login layouts validating fields and linking mock or federated Firebase OAuth.",
+    "iconName": "lock_outline_rounded",
+    "colorHex": "FF6366F1"
+  },
+  {
+    "id": "state",
+    "title": "Riverpod State Providers",
+    "description": "Reactive data streams and dependencies decoupled from the widget lifecycles.",
+    "iconName": "bubble_chart_outlined",
+    "colorHex": "FF14B8A6"
+  },
+  {
+    "id": "alerts",
+    "title": "Overlay Alerts & Transitions",
+    "description": "In-app push banner notifications and entry animations utilizing cubic curve physics.",
+    "iconName": "notifications_active_outlined",
+    "colorHex": "FFF59E0B"
+  }
+]

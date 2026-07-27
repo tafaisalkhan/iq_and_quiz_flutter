@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:interview_prep/core/config/app_config.dart';
 import 'package:interview_prep/features/auth/presentation/providers/auth_provider.dart';
 import 'package:interview_prep/features/settings/presentation/providers/ad_provider.dart';
 
@@ -8,6 +9,13 @@ void main() {
 
   setUp(() {
     container = ProviderContainer();
+    AppConfig.setMockValues(
+      enableLogin: true,
+      enableSocialLogin: true,
+      enableFirebaseDynamicAuth: false,
+      enableFirebaseDatabase: false,
+      enableAds: true,
+    );
   });
 
   tearDown(() {
@@ -95,6 +103,34 @@ void main() {
 
       notifier.rewardUser(25);
       expect(container.read(adProvider).userCoins, equals(75));
+    });
+  });
+
+  group('AppConfig Boilerplate Unit Tests', () {
+    test('validation corrects invalid state when social login is active but login is disabled', () {
+      AppConfig.setMockValues(
+        enableLogin: false,
+        enableSocialLogin: true, // Invalid configuration combo
+        enableFirebaseDynamicAuth: false,
+        enableFirebaseDatabase: false,
+        enableAds: true,
+      );
+
+      expect(AppConfig.enableLogin, isFalse);
+      expect(AppConfig.enableSocialLogin, isFalse); // Auto-corrected by validate()!
+    });
+
+    test('validation corrects invalid state when Firebase Auth is active but login is disabled', () {
+      AppConfig.setMockValues(
+        enableLogin: false,
+        enableSocialLogin: false,
+        enableFirebaseDynamicAuth: true, // Invalid configuration combo
+        enableFirebaseDatabase: false,
+        enableAds: true,
+      );
+
+      expect(AppConfig.enableLogin, isFalse);
+      expect(AppConfig.enableFirebaseDynamicAuth, isFalse); // Auto-corrected by validate()!
     });
   });
 }
